@@ -3,743 +3,502 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Footstep Simulator</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <title>Footstep Simulator v29</title>
     <style>
-        /* Design Tokens & Reset */
         :root {
-            --bg-primary: #0b0f17;
-            --bg-surface: #131926;
-            --bg-surface-elevated: #1b2333;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --text-primary: #f8fafc;
-            --text-muted: #94a3b8;
-            
-            /* Athletic High-Contrast Accents */
-            --accent-lime: #84cc16;
-            --accent-cyan: #06b6d4;
-            --accent-cyan-glow: rgba(6, 182, 212, 0.55);
-            --accent-lead: #f43f5e;
-            --accent-lead-glow: rgba(244, 63, 94, 0.5);
-            --accent-warning: #facc15;
-            --accent-warning-glow: rgba(250, 204, 21, 0.45);
-            
-            /* Step Platform Texture */
-            --step-deck-bg: #171f2e;
-            --step-deck-border: #334155;
+            --bg: #0b0f17;
+            --panel: #131a26;
+            --border: #263248;
+            --text: #eef2f7;
+            --muted: #8ea0bd;
+            --pad-idle: #19261d;
+            --pad-idle-border: #2f5d3b;
+            --pad-active: #505bf3;
+            --lead-active: #7c3aed;
+            --warn-yellow: #facc15;
+            --info-green: #22c55e;
         }
 
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         html, body {
-            height: 100%;
+            margin: 0;
+            padding: 0;
             width: 100%;
+            height: 100%;
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, sans-serif;
             overflow: hidden;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-font-smoothing: antialiased;
         }
 
-        /* Full Viewport App Shell */
-        .app-shell {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
+        .app {
+            display: grid;
+            grid-template-rows: auto auto 1fr;
+            gap: 12px;
             width: 100vw;
-            position: relative;
+            height: 100vh;
+            padding: 12px 16px 16px;
         }
 
-        /* Compact Top Control Bar */
         .top-bar {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 10px 20px;
-            background: rgba(19, 25, 38, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-subtle);
-            z-index: 20;
-            flex-shrink: 0;
-            flex-wrap: wrap;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
         }
 
-        .brand {
+        .controls {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 10px;
+            font-size: 13px;
         }
 
-        .brand-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: var(--accent-lime);
-            box-shadow: 0 0 12px var(--accent-lime);
-        }
-
-        .brand h1 {
-            font-size: 1rem;
-            font-weight: 800;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-primary);
-            white-space: nowrap;
-        }
-
-        /* Inline Controls Form */
-        .control-form {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .input-group {
+        .controls label {
             display: flex;
             align-items: center;
             gap: 6px;
-            background: var(--bg-primary);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 4px 10px;
+            color: var(--muted);
         }
 
-        .input-group label {
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            white-space: nowrap;
+        .controls input {
+            width: 74px;
+            padding: 5px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 13px;
         }
 
-        .input-group input {
-            width: 58px;
-            background: transparent;
-            border: none;
-            color: var(--text-primary);
-            font-family: inherit;
-            font-size: 0.9rem;
-            font-weight: 700;
-            text-align: right;
-            outline: none;
-            font-variant-numeric: tabular-nums;
+        button {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #2563eb;
+            color: #fff;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
         }
 
-        .input-group input::-webkit-inner-spin-button,
-        .input-group input::-webkit-outer-spin-button {
-            opacity: 0.6;
+        button:hover {
+            filter: brightness(1.08);
         }
 
-        .btn-group {
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: #334155;
+        }
+
+        button.danger {
+            background: #991b1b;
+        }
+
+        .status-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
         }
 
-        .btn {
-            border: none;
-            border-radius: 10px;
-            padding: 8px 18px;
-            font-family: inherit;
-            font-size: 0.85rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
-            cursor: pointer;
-            transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-            touch-action: manipulation;
+        #countdown {
+            margin: 0;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid var(--info-green);
+            color: #86efac;
+            min-width: 140px;
+            text-align: center;
         }
 
-        .btn:active {
-            transform: scale(0.96);
-        }
-
-        .btn-start {
-            background: var(--accent-lime);
-            color: #0b0f17;
-            box-shadow: 0 0 18px rgba(132, 204, 22, 0.35);
-        }
-
-        .btn-start:hover {
-            background: #9ae622;
-            box-shadow: 0 0 24px rgba(132, 204, 22, 0.55);
-        }
-
-        .btn-reset {
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-primary);
-            border: 1px solid var(--border-subtle);
-        }
-
-        .btn-reset:hover {
-            background: rgba(255, 255, 255, 0.14);
-        }
-
-        /* Timer / Countdown Badge */
-        .timer-badge {
+        .warning-slot {
+            height: 44px;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-width: 150px;
-            padding: 7px 14px;
+        }
+
+        #warning {
+            margin: 0;
+            padding: 8px 22px;
             border-radius: 999px;
-            background: var(--bg-primary);
-            border: 1px solid rgba(132, 204, 22, 0.35);
-            color: var(--accent-lime);
-            font-size: 0.95rem;
-            font-weight: 800;
-            letter-spacing: 0.04em;
-            font-variant-numeric: tabular-nums;
-            text-align: center;
-            white-space: nowrap;
-            box-shadow: inset 0 0 12px rgba(132, 204, 22, 0.08);
-        }
-
-        .timer-badge.is-countdown {
-            border-color: var(--accent-cyan);
-            color: var(--accent-cyan);
-            box-shadow: 0 0 20px rgba(6, 182, 212, 0.25);
-        }
-
-        .timer-badge.is-done {
-            border-color: var(--accent-lead);
-            color: var(--accent-lead);
-        }
-
-        /* Floating Non-Shifting Switch Warning Banner */
-        .warning-banner {
-            position: fixed;
-            top: 72px;
-            left: 50%;
-            transform: translateX(-50%) scale(0.95);
-            background: var(--accent-warning);
-            color: #0b0f17;
-            padding: 12px 32px;
-            border-radius: 999px;
-            font-size: clamp(1rem, 2.2vw, 1.5rem);
+            background: var(--warn-yellow);
+            color: #111827;
+            font-size: 20px;
             font-weight: 900;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            box-shadow: 0 0 36px var(--accent-warning-glow), 0 12px 30px rgba(0, 0, 0, 0.55);
-            z-index: 50;
-            pointer-events: none;
-            opacity: 0;
+            letter-spacing: 0.04em;
             visibility: hidden;
-            transition: opacity 0.18s ease, transform 0.18s ease;
-            white-space: nowrap;
         }
 
-        .warning-banner.visible {
-            opacity: 1;
-            visibility: visible;
-            transform: translateX(-50%) scale(1);
-            animation: warningPulse 0.45s ease-in-out infinite alternate;
-        }
-
-        @keyframes warningPulse {
-            from {
-                box-shadow: 0 0 24px var(--accent-warning-glow), 0 10px 25px rgba(0, 0, 0, 0.5);
-                transform: translateX(-50%) scale(1);
-            }
-            to {
-                box-shadow: 0 0 48px rgba(250, 204, 21, 0.85), 0 14px 36px rgba(0, 0, 0, 0.65);
-                transform: translateX(-50%) scale(1.04);
-            }
-        }
-
-        /* Main Full-Screen Workout Stage */
         .stage {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            padding: 16px 24px 20px;
+            display: grid;
+            grid-template-rows: auto 1.15fr 1fr;
+            gap: 12px;
             min-height: 0;
-            width: 100%;
-            max-width: 1600px;
-            margin: 0 auto;
         }
 
-        /* Lead Leg Indicators Row */
-        .lead-row {
+        .leads {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 18px;
-            flex-shrink: 0;
+            gap: 14px;
         }
 
         .lead-pill {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 10px 16px;
-            border-radius: 14px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            font-size: 0.9rem;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--panel);
+            color: var(--muted);
+            font-size: 20px;
             font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            transition: all 0.2s ease;
-        }
-
-        .lead-pill .indicator-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.15);
-            transition: all 0.2s ease;
+            text-align: center;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         }
 
         .lead-pill.lead {
-            background: linear-gradient(135deg, #f43f5e, #e11d48);
-            border-color: rgba(255, 255, 255, 0.35);
-            color: #ffffff;
-            box-shadow: 0 0 28px var(--accent-lead-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            background: var(--lead-active);
+            border-color: #c4b5fd;
+            color: #fff;
         }
 
-        .lead-pill.lead .indicator-dot {
-            background: #ffffff;
-            box-shadow: 0 0 10px #ffffff;
+        .lead-pill.next-lead {
+            animation: blinkYellow 0.45s ease-in-out infinite alternate;
+            color: #111827;
+            border-color: #fef08a;
         }
 
-        /* Upper Zone: Elevated Step Platform */
-        .zone {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
+        @keyframes blinkYellow {
+            from {
+                background: #ca8a04;
+            }
+            to {
+                background: var(--warn-yellow);
+            }
+        }
+
+        .step-zone {
             position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            padding: 28px 18px 18px;
+            border-radius: 16px;
+            background: #1c2433;
+            border: 3px solid #64748b;
+            min-height: 0;
         }
 
-        .zone-step {
-            background:
-                repeating-linear-gradient(
-                    90deg,
-                    rgba(255, 255, 255, 0.018) 0px,
-                    rgba(255, 255, 255, 0.018) 2px,
-                    transparent 2px,
-                    transparent 18px
-                ),
-                var(--step-deck-bg);
-            border: 2px solid var(--step-deck-border);
-            border-bottom: 6px solid #090d14;
-            border-radius: 24px;
-            padding: 14px 18px 18px;
-            box-shadow:
-                0 18px 36px rgba(0, 0, 0, 0.55),
-                inset 0 2px 0 rgba(255, 255, 255, 0.08);
-        }
-
-        .zone-floor {
-            background: rgba(19, 25, 38, 0.35);
-            border: 1px dashed rgba(255, 255, 255, 0.12);
-            border-radius: 24px;
-            padding: 14px 18px 18px;
-        }
-
-        .zone-label {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            padding: 0 4px;
-            flex-shrink: 0;
-        }
-
-        .zone-tag {
-            font-size: 0.72rem;
+        .step-zone::before {
+            content: "ON STEP";
+            position: absolute;
+            top: 8px;
+            left: 16px;
+            font-size: 12px;
             font-weight: 800;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .zone-step .zone-tag {
+            letter-spacing: 0.08em;
             color: #cbd5e1;
         }
 
-        .zone-tag::before {
-            content: '';
-            display: inline-block;
-            width: 8px;
-            height: 8px;
-            border-radius: 2px;
-            background: var(--step-deck-border);
-        }
-
-        .zone-step .zone-tag::before {
-            background: var(--accent-lime);
-        }
-
-        /* Foot Position Pads Grid */
-        .pads-grid {
-            flex: 1;
+        .floor-zone {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 18px;
+            gap: 14px;
             min-height: 0;
         }
 
-        .foot-pad {
-            position: relative;
+        .pad {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            border-radius: 18px;
-            background: var(--bg-surface);
-            border: 2px solid var(--border-subtle);
-            color: var(--text-muted);
-            user-select: none;
-            transition: transform 0.08s ease, background-color 0.08s ease, border-color 0.08s ease, box-shadow 0.08s ease, color 0.08s ease;
-            overflow: hidden;
-        }
-
-        .zone-step .foot-pad {
-            background: rgba(11, 15, 23, 0.62);
-            border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .pad-number {
-            font-size: clamp(3.5rem, 11vh, 7.5rem);
+            border-radius: 16px;
+            border: 3px solid var(--pad-idle-border);
+            background: var(--pad-idle);
+            color: #bbf7d0;
+            font-size: clamp(36px, 7vw, 84px);
             font-weight: 900;
-            line-height: 1;
-            letter-spacing: -0.03em;
-            font-variant-numeric: tabular-nums;
-            transition: transform 0.08s ease;
+            user-select: none;
+            transition: transform 0.08s ease, background-color 0.08s ease, border-color 0.08s ease;
         }
 
-        .pad-cue {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.85rem;
+        .pad small {
+            font-size: 14px;
             font-weight: 700;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            opacity: 0.65;
-        }
-
-        .foot-icon {
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
+            letter-spacing: 0.06em;
             opacity: 0.8;
+            margin-top: 6px;
         }
 
-        .foot-icon.flip {
-            transform: scaleX(-1);
-        }
-
-        /* Active Step Highlight State */
-        .foot-pad.active {
-            background: linear-gradient(145deg, #22d3ee 0%, #0284c7 100%);
-            border-color: #cffafe;
-            color: #06131f;
-            transform: scale(1.02);
-            box-shadow:
-                0 0 42px var(--accent-cyan-glow),
-                0 0 80px rgba(6, 182, 212, 0.3),
-                inset 0 2px 14px rgba(255, 255, 255, 0.55);
-            z-index: 5;
-        }
-
-        .foot-pad.active .pad-cue {
-            opacity: 0.95;
-        }
-
-        .foot-pad.active .pad-number {
-            transform: scale(1.05);
-        }
-
-        /* Responsive Tweaks for Compact Screens */
-        @media (max-width: 900px) {
-            .top-bar {
-                padding: 8px 12px;
-                gap: 8px;
-                justify-content: center;
-            }
-            .brand h1 {
-                font-size: 0.9rem;
-            }
-            .input-group {
-                padding: 3px 8px;
-            }
-            .input-group input {
-                width: 48px;
-                font-size: 0.82rem;
-            }
-            .stage {
-                padding: 10px 12px 14px;
-                gap: 10px;
-            }
-            .pads-grid, .lead-row {
-                gap: 10px;
-            }
-            .zone-step, .zone-floor {
-                padding: 10px 12px 12px;
-                border-radius: 18px;
-            }
+        .pad.active {
+            background: var(--pad-active);
+            border-color: #c7d2fe;
+            color: #fff;
+            transform: scale(0.985);
         }
     </style>
 </head>
 <body>
-    <div class="app-shell">
-        <!-- Slim Top Control Bar -->
-        <header class="top-bar">
-            <div class="brand">
-                <span class="brand-dot" aria-hidden="true"></span>
-                <h1>Footstep Simulator</h1>
-            </div>
-
-            <form id="control-form" class="control-form" onsubmit="return false;">
-                <div class="input-group">
-                    <label for="length">Length (min)</label>
+    <div class="app">
+        <div class="top-bar">
+            <form id="control-form" class="controls" onsubmit="return false;">
+                <label>
+                    Length (min)
                     <input type="number" id="length" step="0.1" min="0.1" value="12" required>
-                </div>
-                <div class="input-group">
-                    <label for="bpm">BPM</label>
+                </label>
+                <label>
+                    BPM
                     <input type="number" id="bpm" min="1" value="100" required>
-                </div>
-                <div class="input-group">
-                    <label for="switch-interval">Switch (min)</label>
+                </label>
+                <label>
+                    Switch (min)
                     <input type="number" id="switch-interval" step="0.1" min="0.1" value="2" required>
-                </div>
-                <div class="btn-group">
-                    <button type="button" class="btn btn-start" onclick="startSimulation()">Start</button>
-                    <button type="button" class="btn btn-reset" onclick="resetSimulation()">Stop / Reset</button>
-                </div>
+                </label>
+                <button type="button" id="start-btn" onclick="startSimulation()">Start</button>
+                <button type="button" id="pause-btn" class="secondary" onclick="togglePause()" disabled>Pause</button>
+                <button type="button" id="stop-btn" class="danger" onclick="resetSimulation()" disabled>Reset</button>
             </form>
 
-            <div id="countdown" class="timer-badge">Waiting to start</div>
-        </header>
-
-        <!-- Non-shifting Floating Switch Warning Banner -->
-        <div id="warning" class="warning-banner" role="alert" aria-live="assertive">
-            &#9888;&#65039; ABOUT TO SWITCH LEG!
+            <div class="status-row">
+                <h3 id="countdown">Waiting to start</h3>
+            </div>
         </div>
 
-        <!-- Full-Viewport Workout Stage -->
-        <main class="stage">
-            <!-- Lead Leg Indicators -->
-            <div class="lead-row">
-                <div id="lead1" class="lead-pill lead">
-                    <span class="indicator-dot" aria-hidden="true"></span>
-                    <span>Left Lead</span>
-                </div>
-                <div id="lead2" class="lead-pill">
-                    <span class="indicator-dot" aria-hidden="true"></span>
-                    <span>Right Lead</span>
-                </div>
+        <div class="warning-slot">
+            <h1 id="warning">ABOUT TO SWITCH LEG!!!!!!</h1>
+        </div>
+
+        <div class="stage">
+            <div class="leads">
+                <div id="lead1" class="lead-pill">LEFT LEAD</div>
+                <div id="lead2" class="lead-pill">RIGHT LEAD</div>
             </div>
 
-            <!-- Elevated Step Platform Zone -->
-            <section class="zone zone-step" aria-label="On Step Platform">
-                <div class="zone-label">
-                    <span class="zone-tag">On Step</span>
-                </div>
-                <div class="pads-grid">
-                    <div id="square1" class="foot-pad">
-                        <span class="pad-number">1</span>
-                        <span class="pad-cue">
-                            <svg class="foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 2 8 4.2 8 7.5c0 2.1.7 3.8 1.5 5.2.5.9.5 1.8.2 2.8-.4 1.3-.9 2.6-.9 3.8C8.8 21 10.2 22 12 22s3.2-1 3.2-2.7c0-1.2-.5-2.5-.9-3.8-.3-1-.3-1.9.2-2.8C15.3 11.3 16 9.6 16 7.5 16 4.2 14.5 2 12 2z"/></svg>
-                            Left Step
-                        </span>
-                    </div>
-                    <div id="square2" class="foot-pad">
-                        <span class="pad-number">2</span>
-                        <span class="pad-cue">
-                            Right Step
-                            <svg class="foot-icon flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 2 8 4.2 8 7.5c0 2.1.7 3.8 1.5 5.2.5.9.5 1.8.2 2.8-.4 1.3-.9 2.6-.9 3.8C8.8 21 10.2 22 12 22s3.2-1 3.2-2.7c0-1.2-.5-2.5-.9-3.8-.3-1-.3-1.9.2-2.8C15.3 11.3 16 9.6 16 7.5 16 4.2 14.5 2 12 2z"/></svg>
-                        </span>
-                    </div>
-                </div>
-            </section>
+            <div class="step-zone">
+                <div id="square1" class="pad">1<small>STEP L</small></div>
+                <div id="square2" class="pad">2<small>STEP R</small></div>
+            </div>
 
-            <!-- Floor Zone -->
-            <section class="zone zone-floor" aria-label="Floor Area">
-                <div class="zone-label">
-                    <span class="zone-tag">Floor</span>
-                </div>
-                <div class="pads-grid">
-                    <div id="square3" class="foot-pad">
-                        <span class="pad-number">3</span>
-                        <span class="pad-cue">
-                            <svg class="foot-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 2 8 4.2 8 7.5c0 2.1.7 3.8 1.5 5.2.5.9.5 1.8.2 2.8-.4 1.3-.9 2.6-.9 3.8C8.8 21 10.2 22 12 22s3.2-1 3.2-2.7c0-1.2-.5-2.5-.9-3.8-.3-1-.3-1.9.2-2.8C15.3 11.3 16 9.6 16 7.5 16 4.2 14.5 2 12 2z"/></svg>
-                            Left Floor
-                        </span>
-                    </div>
-                    <div id="square4" class="foot-pad">
-                        <span class="pad-number">4</span>
-                        <span class="pad-cue">
-                            Right Floor
-                            <svg class="foot-icon flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9.5 2 8 4.2 8 7.5c0 2.1.7 3.8 1.5 5.2.5.9.5 1.8.2 2.8-.4 1.3-.9 2.6-.9 3.8C8.8 21 10.2 22 12 22s3.2-1 3.2-2.7c0-1.2-.5-2.5-.9-3.8-.3-1-.3-1.9.2-2.8C15.3 11.3 16 9.6 16 7.5 16 4.2 14.5 2 12 2z"/></svg>
-                        </span>
-                    </div>
-                </div>
-            </section>
-        </main>
+            <div class="floor-zone">
+                <div id="square3" class="pad">3<small>FLOOR L</small></div>
+                <div id="square4" class="pad">4<small>FLOOR R</small></div>
+            </div>
+        </div>
     </div>
 
     <script>
-        let intervalId;
-        let timerInterval;
-        let warningTimeoutId;
+        let stepIntervalId = null;
+        let timerIntervalId = null;
+        let warningTimeoutId = null;
+        let countdownCancelled = false;
+
         let isRunning = false;
-        let runToken = 0; // Prevents overlapping countdown loops if Start/Reset is clicked quickly
+        let isPaused = false;
 
-        const warningEl = document.getElementById('warning');
-        const countdownEl = document.getElementById('countdown');
+        let totalSteps = 0;
+        let switchSteps = 4;
+        let currentStep = 0;
+        let leadingLeg = 1; // 1 = left, 2 = right
+        let remainTime = 0;
+        let stepMs = 600;
 
-        function clearActiveStates() {
-            const leads = [
-                document.getElementById('lead1'),
-                document.getElementById('lead2')
-            ];
-            const squares = [
-                document.getElementById('square1'),
-                document.getElementById('square2'),
-                document.getElementById('square3'),
-                document.getElementById('square4')
-            ];
+        const leads = [
+            document.getElementById("lead1"),
+            document.getElementById("lead2")
+        ];
 
-            squares.forEach(square => square.classList.remove('active'));
-            leads.forEach(lead => lead.classList.remove('lead'));
-            leads[0].classList.add('lead');
-            warningEl.classList.remove('visible');
+        const squares = [
+            document.getElementById("square1"),
+            document.getElementById("square2"),
+            document.getElementById("square3"),
+            document.getElementById("square4")
+        ];
+
+        const switchedSquares = [
+            document.getElementById("square2"),
+            document.getElementById("square1"),
+            document.getElementById("square4"),
+            document.getElementById("square3")
+        ];
+
+        const warningEl = document.getElementById("warning");
+        const countdownEl = document.getElementById("countdown");
+        const startBtn = document.getElementById("start-btn");
+        const pauseBtn = document.getElementById("pause-btn");
+        const stopBtn = document.getElementById("stop-btn");
+
+        function clearAllTimers() {
+            clearInterval(stepIntervalId);
+            clearInterval(timerIntervalId);
+            clearTimeout(warningTimeoutId);
+            stepIntervalId = null;
+            timerIntervalId = null;
+            warningTimeoutId = null;
         }
 
-        function resetSimulation() {
-            runToken++; // Cancel any in-flight countdown
-            isRunning = false;
-            clearInterval(intervalId);
-            clearInterval(timerInterval);
-            clearTimeout(warningTimeoutId);
+        function renderLeadIndicators() {
+            leads.forEach((el, idx) => {
+                el.classList.remove("lead", "next-lead");
+                if (idx === leadingLeg - 1) {
+                    el.classList.add("lead");
+                }
+            });
+        }
 
-            clearActiveStates();
-            countdownEl.textContent = 'Waiting to start';
-            countdownEl.classList.remove('is-countdown', 'is-done');
+        function formatTime(sec) {
+            const safe = Math.max(0, sec);
+            return `${Math.floor(safe / 60)}:${(safe % 60).toString().padStart(2, "0")}`;
+        }
+
+        function updateStep() {
+            if (isPaused) return;
+
+            squares.forEach(sq => sq.classList.remove("active"));
+
+            const warnTriggerStep = switchSteps - 4;
+            if (switchSteps >= 4 && currentStep % switchSteps === warnTriggerStep) {
+                const nextLegIndex = leadingLeg === 1 ? 1 : 0;
+                leads[nextLegIndex].classList.add("next-lead");
+
+                warningEl.style.visibility = "visible";
+                clearTimeout(warningTimeoutId);
+                warningTimeoutId = setTimeout(() => {
+                    warningEl.style.visibility = "hidden";
+                }, 2000);
+            }
+
+            if (currentStep % switchSteps === 0 && currentStep !== 0) {
+                leadingLeg = leadingLeg === 1 ? 2 : 1;
+                renderLeadIndicators();
+            }
+
+            const activeSquare = currentStep % 4;
+            if (leadingLeg === 1) {
+                squares[activeSquare].classList.add("active");
+            } else {
+                switchedSquares[activeSquare].classList.add("active");
+            }
+
+            currentStep++;
+            if (currentStep >= totalSteps) {
+                clearInterval(stepIntervalId);
+                stepIntervalId = null;
+                isRunning = false;
+                pauseBtn.disabled = true;
+                leads.forEach(el => el.classList.remove("next-lead"));
+            }
+        }
+
+        function startLoops() {
+            clearInterval(stepIntervalId);
+            clearInterval(timerIntervalId);
+
+            stepIntervalId = setInterval(updateStep, stepMs);
+            timerIntervalId = setInterval(() => {
+                if (isPaused) return;
+                remainTime--;
+                if (remainTime < 0) {
+                    clearInterval(timerIntervalId);
+                    timerIntervalId = null;
+                    countdownEl.textContent = "Time is up!";
+                    return;
+                }
+                countdownEl.textContent = formatTime(remainTime);
+            }, 1000);
         }
 
         async function startSimulation() {
-            resetSimulation();
-            const currentToken = runToken;
-            isRunning = true;
+            countdownCancelled = true;
+            clearAllTimers();
+            isPaused = false;
+            isRunning = false;
 
-            countdownEl.classList.add('is-countdown');
-            countdownEl.classList.remove('is-done');
+            squares.forEach(sq => sq.classList.remove("active"));
+            warningEl.style.visibility = "hidden";
+            leads.forEach(el => el.classList.remove("lead", "next-lead"));
 
+            startBtn.disabled = true;
+            pauseBtn.disabled = true;
+            pauseBtn.textContent = "Pause";
+            stopBtn.disabled = false;
+
+            countdownCancelled = false;
             for (let i = 5; i >= 1; i--) {
-                if (currentToken !== runToken) return;
-                countdownEl.textContent = i;
-
-                // Wait for 1 second (non-blocking)
+                if (countdownCancelled) return;
+                countdownEl.textContent = String(i);
                 await new Promise(resolve => setTimeout(resolve, 1000));
             }
-            if (currentToken !== runToken) return;
+            if (countdownCancelled) return;
 
-            countdownEl.textContent = 'GO';
-            countdownEl.classList.remove('is-countdown');
+            const lengthSec = parseFloat(document.getElementById("length").value) * 60;
+            const bpm = parseFloat(document.getElementById("bpm").value);
+            const switchSec = parseFloat(document.getElementById("switch-interval").value) * 60;
 
-            const length = parseFloat(document.getElementById('length').value) * 60; // Convert minutes to seconds
-            const bpm = parseFloat(document.getElementById('bpm').value);
-            const switchInterval = parseFloat(document.getElementById('switch-interval').value) * 60; // Convert minutes to seconds
-
-            const stepDuration = (60 / bpm) * 4; // Time for a full cycle (4 steps)
-            const totalSteps = Math.floor(length / stepDuration * 4); // Total steps in the duration
-            let switchSteps = Math.floor(switchInterval / stepDuration * 4); // Steps before switching leading leg
+            const cycleDuration = (60 / bpm) * 4;
+            totalSteps = Math.max(1, Math.floor((lengthSec / cycleDuration) * 4));
+            switchSteps = Math.max(4, Math.floor((switchSec / cycleDuration) * 4));
             switchSteps += (4 - (switchSteps % 4)) % 4;
-            console.log("switchSteps: " + switchSteps);
 
-            let remainTime = length;
-            timerInterval = setInterval(() => {
-                remainTime--; // Decrease the remaining time by 1
-                if (remainTime < 0) {
-                    clearInterval(timerInterval); // Stop the interval when the time is up
-                    countdownEl.textContent = 'Time is up!';
-                    countdownEl.classList.add('is-done');
-                    return;
-                }
-                countdownEl.textContent = `${Math.floor(remainTime / 60)}:${(remainTime % 60).toString().padStart(2, '0')}`;
-            }, 1000); // Run every second (1000 milliseconds)
+            stepMs = (cycleDuration * 1000) / 4;
+            remainTime = Math.floor(lengthSec);
+            currentStep = 0;
+            leadingLeg = Math.random() < 0.5 ? 1 : 2;
 
-            const leads = [
-                document.getElementById('lead1'),
-                document.getElementById('lead2')
-            ];
+            renderLeadIndicators();
+            countdownEl.textContent = formatTime(remainTime);
 
-            const squares = [
-                document.getElementById('square1'),
-                document.getElementById('square2'),
-                document.getElementById('square3'),
-                document.getElementById('square4')
-            ];
-            const switchedSquares = [
-                document.getElementById('square2'),
-                document.getElementById('square1'),
-                document.getElementById('square4'),
-                document.getElementById('square3')
-            ];
+            isRunning = true;
+            pauseBtn.disabled = false;
+            startBtn.disabled = false;
 
-            let currentStep = 0;
-            let leadingLeg = 1; // 1 for left, 2 for right
+            updateStep();
+            startLoops();
+        }
 
-            function updateSquares() {
-                squares.forEach((square) => {
-                    square.classList.remove('active');
-                });
+        function togglePause() {
+            if (!isRunning) return;
 
-                if (currentStep % switchSteps === switchSteps - 4) {
-                    // Warning about to switch leg
-                    warningEl.classList.add('visible');
-                    clearTimeout(warningTimeoutId);
-                    warningTimeoutId = setTimeout(() => {
-                        warningEl.classList.remove('visible');
-                    }, 2000); // 2000 ms = 2 seconds
-                    console.log('warn');
-                }
-                if (currentStep % switchSteps === 0 && currentStep !== 0) {
-                    leadingLeg = leadingLeg === 1 ? 2 : 1;
-                    leads.forEach((lead) => {
-                        lead.classList.remove('lead');
-                    });
-                    leads[leadingLeg - 1].classList.add('lead');
-                    console.log('switch');
-                }
-
-                const activeSquare = currentStep % 4;
-                if (leadingLeg === 1) {
-                    squares[activeSquare].classList.add('active');
-                    console.log(activeSquare);
-                } else {
-                    switchedSquares[activeSquare].classList.add('active');
-                    console.log('r' + activeSquare);
-                }
-
-                currentStep++;
-                if (currentStep >= totalSteps) {
-                    clearInterval(intervalId);
-                }
+            if (!isPaused) {
+                isPaused = true;
+                clearAllTimers();
+                pauseBtn.textContent = "Resume";
+            } else {
+                isPaused = false;
+                pauseBtn.textContent = "Pause";
+                startLoops();
             }
+        }
 
-            intervalId = setInterval(updateSquares, stepDuration * 1000 / 4);
-            updateSquares(); // Run once immediately
+        function resetSimulation() {
+            countdownCancelled = true;
+            clearAllTimers();
+            isRunning = false;
+            isPaused = false;
+
+            squares.forEach(sq => sq.classList.remove("active"));
+            leads.forEach(el => el.classList.remove("lead", "next-lead"));
+            warningEl.style.visibility = "hidden";
+
+            countdownEl.textContent = "Waiting to start";
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            pauseBtn.textContent = "Pause";
+            stopBtn.disabled = true;
         }
     </script>
 </body>
